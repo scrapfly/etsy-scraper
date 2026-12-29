@@ -9,7 +9,7 @@
 
 Start from a filtered Etsy results URL with `scrape_search`. Use `scrape_product` for listing URLs or `scrape_shop` for storefronts.
 
-[Guide](https://scrapfly.io/blog/posts/how-to-scrape-etsy-com-product-review-data) · [Python SDK](https://github.com/scrapfly/python-scrapfly) · [Live tests](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/etsy-scraper.md)
+[Extracted fields](#extracted-fields) · [Guide](https://scrapfly.io/blog/posts/how-to-scrape-etsy-com-product-review-data) · [Python SDK](https://github.com/scrapfly/python-scrapfly) · [Live tests](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/etsy-scraper.md)
 
 ## Choose a function
 
@@ -33,6 +33,116 @@ poetry run python run.py scrape_search '{"url": "URL", "max_pages": 1}'
 The command prints JSON to standard output. Add `> result.json` to save it. A single call can fetch multiple pages and use [API credits](https://scrapfly.io/pricing). Only request data you have permission to access.
 
 If the command reports a missing argument, check the required inputs above. To test the launcher without sending requests, run `python -m unittest -v test_preview`.
+
+## Extracted fields
+
+Each JSON Schema lists common fields. A page may omit some of them.
+
+### `scrape_search`
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "productLink": {"type": ["string", "null"]},
+      "productTitle": {"type": "string"},
+      "productImage": {"type": ["string", "null"]},
+      "seller": {"type": ["string", "null"]},
+      "listingType": {"type": "string"},
+      "productRate": {"type": ["number", "null"]},
+      "numberOfReviews": {"type": ["integer", "null"]},
+      "freeShipping": {"type": "string"},
+      "productPrice": {"type": ["number", "null"]},
+      "priceCurrency": {"type": "string"},
+      "discount": {"type": "string"}
+    }
+  }
+}
+```
+
+<details>
+<summary><code>scrape_product</code> · @type, @context, url, name</summary>
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "@type": {"type": "string"},
+      "@context": {"type": "string"},
+      "url": {"type": "string"},
+      "name": {"type": "string"},
+      "sku": {"type": "string"},
+      "gtin": {"type": "string"},
+      "description": {"type": "string"},
+      "category": {"type": "string"},
+      "logo": {"type": "string"},
+      "reviews": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "@type": {"type": "string"},
+            "datePublished": {"type": "string"},
+            "reviewBody": {"type": "string"}
+          }
+        }
+      },
+      "material": {"type": "string"}
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><code>scrape_shop</code> · @type, @context, url, itemListElement</summary>
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "@type": {"type": "string"},
+      "@context": {"type": "string"},
+      "url": {"type": "string"},
+      "itemListElement": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "@context": {"type": "string"},
+            "@type": {"type": "string"},
+            "image": {"type": "string"},
+            "name": {"type": "string"},
+            "url": {"type": "string"},
+            "brand": {
+              "type": "object",
+              "properties": {"@type": {"type": "string"}, "name": {"type": "string"}}
+            },
+            "offers": {
+              "type": "object",
+              "properties": {
+                "@type": {"type": "string"},
+                "price": {"type": "string"},
+                "priceCurrency": {"type": "string"}
+              }
+            },
+            "position": {"type": "integer"}
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+</details>
 
 ## Source
 
